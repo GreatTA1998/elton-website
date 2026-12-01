@@ -205,6 +205,15 @@
 			visit: null
 		},
 		{
+			id: 'zen',
+			name: 'zen-message',
+			logo: '/zen-message-logo.jpg',
+			descKey: 'zenDesc',
+			statusKey: 'zenStatus',
+			ready: false,
+			visit: null
+		},
+		{
 			id: 'zetteldraw',
 			name: 'zetteldraw',
 			logo: '/zetteldraw-logo.png',
@@ -214,13 +223,13 @@
 			visit: null
 		},
 		{
-			id: 'zen',
-			name: 'zen-message',
-			logo: '/zen-message-logo.jpg',
-			descKey: 'zenDesc',
-			statusKey: 'zenStatus',
-			ready: false,
-			visit: null
+			id: 'sayonara',
+			name: 'sayonara.tokyo',
+			logo: '/sayonara-logo.png',
+			descKey: 'sayonaraDesc',
+			statusKey: 'sayonaraStatus',
+			ready: true,
+			visit: 'https://sayonara.tokyo'
 		}
 	];
 
