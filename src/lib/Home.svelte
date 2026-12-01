@@ -78,17 +78,19 @@
 							{truncateTitle(essay.title)}
 						</button>
 						{#if essayPair && selectedEssayId === essay.id}
-							{#if essay.date}
-								<time class="essay-date" datetime={essay.date}>{fmtDate(essay.date)}</time>
-							{/if}
-							<p class="essay-pair-desc">{essayDesc}</p>
-							{#if essay.href}
-								<div class="feature-actions"><a class="feature-action" href={essay.href}>{$messages.readMore}</a></div>
-							{:else if essay.kind === 'video' && !essayThumbs}
-								<div class="feature-actions">
-									<button type="button" class="feature-action" on:click={() => (notionPlaying = true)}>{$messages.play}</button>
-								</div>
-							{/if}
+							<div class="essay-body" transition:essaySlide={{ duration: essaySlideMs }}>
+								{#if essay.date}
+									<time class="essay-date" datetime={essay.date}>{fmtDate(essay.date)}</time>
+								{/if}
+								<p class="essay-pair-desc">{essayDesc}</p>
+								{#if essay.href}
+									<div class="feature-actions"><a class="feature-action" href={essay.href}>{$messages.readMore}</a></div>
+								{:else if essay.kind === 'video' && !essayThumbs}
+									<div class="feature-actions">
+										<button type="button" class="feature-action" on:click={() => (notionPlaying = true)}>{$messages.play}</button>
+									</div>
+								{/if}
+							</div>
 						{/if}
 					{/each}
 				</div>
@@ -167,6 +169,7 @@
 <script>
 	import { onMount } from 'svelte';
 	import { fade } from 'svelte/transition';
+	import { cubicOut } from 'svelte/easing';
 	import HomeAtmosphere from '$lib/HomeAtmosphere.svelte';
 	import SiteFooter from '$lib/SiteFooter.svelte';
 	import SubscribeForm from '$lib/SubscribeForm.svelte';
@@ -184,6 +187,25 @@
 		typeof window !== 'undefined' &&
 		window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 	const fadeMs = reduceMotion ? 0 : 180;
+	const essaySlideMs = reduceMotion ? 0 : 200;
+
+	/** Height/margin slide without opacity, so essay switches don't flash. */
+	/** @param {Element} node @param {{ duration?: number }} [params] */
+	function essaySlide(node, params = {}) {
+		const duration = params.duration ?? essaySlideMs;
+		const style = getComputedStyle(node);
+		const height = parseFloat(style.height);
+		const mt = parseFloat(style.marginTop);
+		const mb = parseFloat(style.marginBottom);
+		const pt = parseFloat(style.paddingTop);
+		const pb = parseFloat(style.paddingBottom);
+		return {
+			duration,
+			easing: cubicOut,
+			css: (t) =>
+				`overflow: hidden; height: ${t * height}px; margin-top: ${t * mt}px; margin-bottom: ${t * mb}px; padding-top: ${t * pt}px; padding-bottom: ${t * pb}px;`
+		};
+	}
 
 	const apps = [
 		{
@@ -349,7 +371,7 @@
 	.spotlight-thumb img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}.spotlight-thumb.selected{width:3.55rem}
 	.essay-row{display:flex;align-items:flex-start;gap:.65rem;max-width:100%;min-width:0}
 	.essay-side{flex:0 1 auto;width:max-content;max-width:min(52ch,100%);min-width:0}.essay-media-wrap{flex:0 1 auto;min-width:0;max-width:18rem;width:100%;display:grid;gap:.65rem}
-	.essay-title-btn~.essay-title-btn{border-top:1px solid rgba(40,40,40,.1);margin-top:.18rem;padding-top:.42rem}
+	.essay-title-btn~.essay-title-btn{border-top:1px solid rgba(40,40,40,.1);margin-top:.18rem;padding-top:.42rem}.essay-body{display:flow-root;margin-bottom:calc(.625rem - .18rem)}.essay-body:last-child{margin-bottom:0}
 	.essay-title-btn{appearance:none;display:block;width:100%;margin:0;padding:.32rem 0;border:none;background:0 0;font:inherit;font-size:var(--text-lg);font-weight:var(--w-medium);color:var(--ink-soft);line-height:var(--lh-snug);text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.essay-title-btn.on{font-weight:var(--w-semibold);color:var(--ink)}.essay-title-btn.soon{opacity:.72}
 	.essay-date{display:block;margin:.08rem 0 0;font-size:var(--text-sm);color:var(--ink-faint);line-height:var(--lh-tight)}.essay-pair-desc,.essay-media-wrap .feature-desc{margin:.4rem 0 .35rem;max-width:36ch;font-size:var(--text-lg);color:var(--ink-body);line-height:var(--lh-body)}.essay-date+.essay-pair-desc{margin-top:.22rem}
 	.essay-feature-media{display:block;position:relative;width:100%;aspect-ratio:16/9;padding:0;border:none;background:transparent;border-radius:10px;overflow:hidden;cursor:pointer}
