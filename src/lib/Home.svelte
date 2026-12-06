@@ -6,13 +6,6 @@
 		<section
 			class="spotlight"
 			class:exp-overlap={$experiments.overlap}
-			class:exp-dock={$experiments.dockSelected}
-			class:exp-color={$experiments.colorTheme}
-			class:exp-read={$experiments.textRead}
-			class:exp-border={$experiments.paletteBorder}
-			data-color-mode={$experiments.colorTheme ? $experiments.colorMode : null}
-			data-read-mode={$experiments.textRead ? $experiments.readMode : null}
-			data-border-kind={$experiments.paletteBorder ? appsBorderKind : null}
 			style={appsStyle}
 			aria-label={$messages.softwareApps}
 		>
@@ -178,9 +171,7 @@
 		experiments,
 		defaultSecondApply,
 		overlapStyle,
-		colorThemeStyle,
-		needsSurfaceStyle,
-		requestPalette
+		needsSurfaceStyle
 	} from '$lib/experiments.js';
 
 	const reduceMotion =
@@ -290,9 +281,6 @@
 	let notionPlaying = false;
 	let updatesDialog;
 	let updatesFormKey = 0;
-	const appsPalOwner = {};
-	let appsArtCss = '';
-	let appsBorderKind = /** @type {'mono' | 'multi' | null} */ (null);
 	onMount(() =>
 		defaultSecondApply.subscribe((on) => {
 			selectedAppId = on ? apps[1].id : apps[0].id;
@@ -324,20 +312,7 @@
 	$: essayLayoutMode = essayPair ? 'pair' : null;
 	$: essayThumbs = !!$experiments.essayThumbs;
 	$: showEssayMedia = essayThumbs || (selectedEssay.kind === 'video' && notionPlaying);
-	$: requestPalette(
-		appsPalOwner,
-		$experiments.paletteBorder || $experiments.textRead ? selectedApp?.logo || '' : '',
-		(css, kind) => {
-			appsArtCss = css;
-			appsBorderKind = kind;
-		}
-	);
-	$: appsStyle = needsSurfaceStyle($experiments)
-		? overlapStyle(
-				$experiments,
-				[colorThemeStyle($experiments, selectedApp?.logo || ''), appsArtCss].filter(Boolean).join(';')
-			)
-		: null;
+	$: appsStyle = needsSurfaceStyle($experiments) ? overlapStyle($experiments) : null;
 
 	/** @param {string} id */
 	function selectEssay(id) {

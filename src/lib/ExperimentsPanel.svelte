@@ -1,7 +1,6 @@
 <script>
 	import {
 		FLAG_DEFS,
-		ARCHIVED_FLAG_DEFS,
 		OVERLAP_SLIDERS,
 		experiments,
 		panelOpen,
@@ -92,16 +91,6 @@
 					</div>
 				{/if}
 			{/each}
-
-			<details class="exp-archive">
-				<summary class="exp-archive-sum">Archived tries <span class="exp-archive-note">not primary</span></summary>
-				{#each ARCHIVED_FLAG_DEFS as f (f.id)}
-					<label class="exp-row exp-row-archive" title={f.hint}>
-						<input type="checkbox" checked={!!$experiments[f.id]} on:change={() => toggleExperiment(f.id)} />
-						<span class="exp-text"><span class="exp-name">{f.label}</span><span class="exp-hint">{f.hint}</span></span>
-					</label>
-				{/each}
-			</details>
 		</div>
 	{/if}
 </aside>
