@@ -200,15 +200,6 @@
 
 	const apps = [
 		{
-			id: 'actions',
-			name: 'actions.life',
-			logo: '/actions-life-logo.png',
-			descKey: 'actionsDesc',
-			statusKey: 'actionsStatus',
-			ready: true,
-			visit: 'https://actions.life'
-		},
-		{
 			id: 'blackboards',
 			name: 'blackboards.io',
 			logo: '/explanations-logo.png',
@@ -216,6 +207,15 @@
 			statusKey: 'blackboardsStatus',
 			ready: false,
 			visit: null
+		},
+		{
+			id: 'actions',
+			name: 'actions.life',
+			logo: '/actions-life-logo.png',
+			descKey: 'actionsDesc',
+			statusKey: 'actionsStatus',
+			ready: true,
+			visit: 'https://actions.life'
 		},
 		{
 			id: 'zen',
