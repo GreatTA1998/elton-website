@@ -4,12 +4,12 @@
 	import { messages } from './i18n.js';
 
 	const places = ['Hsinchu', 'Milton Keynes', 'Boston', 'Tokyo'];
-	/** @type {Record<string, { mobileJpg: string; mobileWebp: string; desktopJpg: string; desktopWebp: string; position: string; desktopPosition: string }>} */
+	/** @type {Record<string, { mobileJpg: string; mobileWebp: string; mobileAvif: string; desktopJpg: string; desktopWebp: string; desktopAvif: string; position: string; desktopPosition: string }>} */
 	const scenery = {
-		Hsinchu: { mobileJpg: '/home-wisteria.jpg', mobileWebp: '/home-wisteria.webp', desktopJpg: '/home-wisteria-desktop.jpg', desktopWebp: '/home-wisteria-desktop.webp', position: '62% 38%', desktopPosition: '55% 44%' },
-		'Milton Keynes': { mobileJpg: '/home-milton-keynes.jpg', mobileWebp: '/home-milton-keynes.webp', desktopJpg: '/home-milton-keynes-desktop.jpg', desktopWebp: '/home-milton-keynes-desktop.webp', position: '55% 40%', desktopPosition: '52% 38%' },
-		Boston: { mobileJpg: '/home-boston.jpg', mobileWebp: '/home-boston.webp', desktopJpg: '/home-boston-desktop.jpg', desktopWebp: '/home-boston-desktop.webp', position: '50% 42%', desktopPosition: '50% 40%' },
-		Tokyo: { mobileJpg: '/home-tokyo.jpg', mobileWebp: '/home-tokyo.webp', desktopJpg: '/home-tokyo-desktop.jpg', desktopWebp: '/home-tokyo-desktop.webp', position: '50% 42%', desktopPosition: '50% 40%' }
+		Hsinchu: { mobileJpg: '/home-wisteria.jpg', mobileWebp: '/home-wisteria.webp', mobileAvif: '/home-wisteria.avif', desktopJpg: '/home-wisteria-desktop.jpg', desktopWebp: '/home-wisteria-desktop.webp', desktopAvif: '/home-wisteria-desktop.avif', position: '62% 38%', desktopPosition: '55% 44%' },
+		'Milton Keynes': { mobileJpg: '/home-milton-keynes.jpg', mobileWebp: '/home-milton-keynes.webp', mobileAvif: '/home-milton-keynes.avif', desktopJpg: '/home-milton-keynes-desktop.jpg', desktopWebp: '/home-milton-keynes-desktop.webp', desktopAvif: '/home-milton-keynes-desktop.avif', position: '55% 40%', desktopPosition: '52% 38%' },
+		Boston: { mobileJpg: '/home-boston.jpg', mobileWebp: '/home-boston.webp', mobileAvif: '/home-boston.avif', desktopJpg: '/home-boston-desktop.jpg', desktopWebp: '/home-boston-desktop.webp', desktopAvif: '/home-boston-desktop.avif', position: '50% 42%', desktopPosition: '50% 40%' },
+		Tokyo: { mobileJpg: '/home-tokyo.jpg', mobileWebp: '/home-tokyo.webp', mobileAvif: '/home-tokyo.avif', desktopJpg: '/home-tokyo-desktop.jpg', desktopWebp: '/home-tokyo-desktop.webp', desktopAvif: '/home-tokyo-desktop.avif', position: '50% 42%', desktopPosition: '50% 40%' }
 	};
 
 	const scenicPlaces = places.filter((p) => scenery[p]);
@@ -39,11 +39,32 @@
 	/** @type {HTMLImageElement | null} */
 	let imgB = null;
 
-	function preferredSrc(scene) {
+	/** Tiny valid AVIF used once to probe decoder support. */
+	const AVIF_PROBE =
+		'data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADrbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAETAAAAHgAAAChpaW5mAAAAAAABAAAAGmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABqaXBycAAAAEtpcGNvAAAAFGlzcGUAAAAAAAAAAgAAAAIAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBAAwAAAAAE2NvbHJuY2x4AAEADQAGgAAAABdpcG1hAAAAAAAAAAEAAQQBAoMEAAAAJm1kYXQSAAoIGAA2iAhoNCAyEBlHh4Yhh5555oAAAJBAzeg=';
+	/** @type {Promise<boolean> | null} */
+	let avifSupport = null;
+
+	/** @returns {Promise<boolean>} */
+	function supportsAvif() {
+		if (avifSupport) return avifSupport;
+		avifSupport = new Promise((resolve) => {
+			if (typeof Image === 'undefined') return resolve(false);
+			const probe = new Image();
+			probe.onload = () => resolve(probe.naturalWidth > 0);
+			probe.onerror = () => resolve(false);
+			probe.src = AVIF_PROBE;
+		});
+		return avifSupport;
+	}
+
+	/** @param {{ mobileWebp: string; mobileAvif: string; desktopWebp: string; desktopAvif: string }} scene @param {boolean} avif */
+	function preferredSrc(scene, avif) {
 		const desktop =
 			typeof window !== 'undefined' && window.matchMedia('(min-width: 900px)').matches;
-		// Match what <picture> will actually paint (WebP first)
-		return desktop ? scene.desktopWebp : scene.mobileWebp;
+		// Match what <picture> will actually paint (AVIF first, then WebP)
+		if (desktop) return avif ? scene.desktopAvif : scene.desktopWebp;
+		return avif ? scene.mobileAvif : scene.mobileWebp;
 	}
 
 	function preloadScene(scene) {
@@ -52,10 +73,12 @@
 				resolve();
 				return;
 			}
-			const img = new Image();
-			img.onload = () => resolve();
-			img.onerror = () => resolve();
-			img.src = preferredSrc(scene);
+			supportsAvif().then((avif) => {
+				const img = new Image();
+				img.onload = () => resolve();
+				img.onerror = () => resolve();
+				img.src = preferredSrc(scene, avif);
+			});
 		});
 	}
 
@@ -310,8 +333,10 @@
 	>
 		<div class="layer" class:visible={showA} style="--pos: {layerA.position}; --pos-desk: {layerA.desktopPosition}">
 			<picture>
+				<source media="(min-width: 900px)" srcset={layerA.desktopAvif} type="image/avif" />
 				<source media="(min-width: 900px)" srcset={layerA.desktopWebp} type="image/webp" />
 				<source media="(min-width: 900px)" srcset={layerA.desktopJpg} type="image/jpeg" />
+				<source srcset={layerA.mobileAvif} type="image/avif" />
 				<source srcset={layerA.mobileWebp} type="image/webp" />
 				<img
 					bind:this={imgA}
@@ -327,8 +352,10 @@
 		</div>
 		<div class="layer" class:visible={!showA} style="--pos: {layerB.position}; --pos-desk: {layerB.desktopPosition}">
 			<picture>
+				<source media="(min-width: 900px)" srcset={layerB.desktopAvif} type="image/avif" />
 				<source media="(min-width: 900px)" srcset={layerB.desktopWebp} type="image/webp" />
 				<source media="(min-width: 900px)" srcset={layerB.desktopJpg} type="image/jpeg" />
+				<source srcset={layerB.mobileAvif} type="image/avif" />
 				<source srcset={layerB.mobileWebp} type="image/webp" />
 				<img
 					bind:this={imgB}
