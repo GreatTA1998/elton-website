@@ -5,18 +5,13 @@
 	import LanguageToggle from './LanguageToggle.svelte';
 	import { nowPlaying, playTrack } from './nowPlaying.js';
 
-	const KEY = 'elton-welcome-seen';
 	let show = false;
 	let autoplay = true;
 
 	onMount(() => {
 		initLocale();
-		try {
-			show = localStorage.getItem(KEY) !== '1';
-		} catch {
-			show = true;
-		}
-		if (!show) return;
+		// Show the introduction on every full page load, including returning visitors.
+		show = true;
 		/** @param {KeyboardEvent} e */
 		const onKey = (e) => {
 			if (e.key !== 'Enter' || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -29,11 +24,6 @@
 
 	function enter() {
 		if (!show) return;
-		try {
-			localStorage.setItem(KEY, '1');
-		} catch {
-			/* ignore */
-		}
 		const wantMusic = autoplay;
 		show = false;
 		if (wantMusic) playTrack(get(nowPlaying).id, true);
